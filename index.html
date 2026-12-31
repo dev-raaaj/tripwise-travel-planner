@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TripWise — Smart Travel Planner</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./script.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo">TW</span>
+            <div>
+                <h1>TripWise</h1>
+                <small>Smart Travel Planner</small>
+            </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Main navigation">
+            <button type="button" class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button type="button" class="nav-btn" data-view="trips">Saved Trips</button>
+            <button type="button" class="nav-btn" data-view="compare">Compare</button>
+        </nav>
+
+        <button type="button" id="theme-toggle" class="secondary-btn">Dark Mode</button>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <section class="sidebar-card">
+                <h2>Active Trip</h2>
+                <form id="trip-form" novalidate>
+                    <input id="trip-name-input" type="text" placeholder="New trip name (e.g. Paris 2026)" />
+                    <input id="trip-budget-input" type="number" min="0" placeholder="Total budget (e.g. 50000)" />
+                    <p id="trip-form-error" class="error-text" hidden></p>
+                    <button type="submit" class="primary-btn">+ Create Trip</button>
+                </form>
+                <div id="active-trip-info" class="active-trip-info">
+                    <p class="muted">No trip selected. Create or select a trip.</p>
+                </div>
+            </section>
+
+            <section class="sidebar-card">
+                <h2>Favourite Cities</h2>
+                <ul id="favourites-list" class="simple-list"></ul>
+                <p id="favourites-empty" class="muted">No favourite cities yet.</p>
+            </section>
+        </aside>
+
+        <main class="main-content">
+            <!-- DASHBOARD VIEW -->
+            <section id="view-dashboard" class="view-section">
+                <div class="card">
+                    <h2>Search Destination</h2>
+                    <form id="search-form" class="inline-form" novalidate>
+                        <input id="city-input" type="text" placeholder="Search city (e.g. Paris, Tokyo, Bengaluru)" />
+                        <button type="submit" id="search-btn" class="primary-btn">Search</button>
+                    </form>
+                    <p id="search-status" class="status-text" role="status"></p>
+                    <div id="search-retry-box" hidden>
+                        <button type="button" id="search-retry-btn" class="secondary-btn">Retry Search</button>
+                    </div>
+                    <ul id="search-results" class="results-list"></ul>
+                </div>
+
+                <!-- Destination Weather & Local Time -->
+                <div id="destination-card" class="card" hidden>
+                    <div class="card-header">
+                        <div>
+                            <h2 id="dest-title">Destination</h2>
+                            <p id="dest-meta" class="muted"></p>
+                        </div>
+                        <div class="header-actions">
+                            <button type="button" id="fav-btn" class="secondary-btn">☆ Favourite</button>
+                            <button type="button" id="refresh-weather-btn" class="secondary-btn">Refresh Weather</button>
+                        </div>
+                    </div>
+
+                    <p id="weather-status" class="status-text" role="status"></p>
+                    <div id="weather-retry-box" hidden>
+                        <button type="button" id="weather-retry-btn" class="secondary-btn">Retry Weather</button>
+                    </div>
+
+                    <div id="weather-content" hidden>
+                        <div class="weather-summary">
+                            <div>
+                                <span id="current-temp" class="big-temp">--°C</span>
+                                <p id="current-condition" class="muted"></p>
+                            </div>
+                            <div class="weather-stats">
+                                <div><span>Humidity</span><strong id="current-humidity">--</strong></div>
+                                <div><span>Wind</span><strong id="current-wind">--</strong></div>
+                                <div><span>Rain Chance</span><strong id="current-rain">--</strong></div>
+                                <div><span>Sunrise / Sunset</span><strong id="current-sun">--</strong></div>
+                            </div>
+                        </div>
+
+                        <h3>7-Day Forecast</h3>
+                        <div id="forecast-grid" class="forecast-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Currency Converter -->
+                <div class="card">
+                    <h2>Currency Converter</h2>
+                    <form id="currency-form" class="currency-grid" novalidate>
+                        <div>
+                            <label for="amount-input">Amount</label>
+                            <input id="amount-input" type="number" min="0" step="any" placeholder="1000" />
+                        </div>
+                        <div>
+                            <label for="from-currency">From</label>
+                            <select id="from-currency">
+                                <option value="INR" selected>INR</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="JPY">JPY</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="to-currency">To</label>
+                            <select id="to-currency">
+                                <option value="EUR" selected>EUR</option>
+                                <option value="INR">INR</option>
+                                <option value="USD">USD</option>
+                                <option value="GBP">GBP</option>
+                                <option value="JPY">JPY</option>
+                            </select>
+                        </div>
+                        <div class="align-end">
+                            <button type="submit" id="convert-btn" class="primary-btn">Convert</button>
+                        </div>
+                    </form>
+                    <p id="currency-status" class="status-text" role="status"></p>
+                    <div id="currency-retry-box" hidden>
+                        <button type="button" id="currency-retry-btn" class="secondary-btn">Retry Conversion</button>
+                    </div>
+                    <p id="currency-result" class="conversion-result" hidden></p>
+                </div>
+
+                <!-- Day-Wise Itinerary -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Trip Itinerary</h2>
+                        <div class="header-actions">
+                            <button type="button" id="export-trip-btn" class="secondary-btn">Export JSON</button>
+                            <button type="button" id="print-trip-btn" class="secondary-btn">Print</button>
+                        </div>
+                    </div>
+
+                    <div id="budget-summary" class="budget-bar">
+                        <span>Budget: <strong id="summary-budget">0</strong></span>
+                        <span>Spent: <strong id="summary-spent">0</strong></span>
+                        <span>Remaining: <strong id="summary-remaining">0</strong></span>
+                    </div>
+
+                    <form id="activity-form" class="activity-grid" novalidate>
+                        <input id="act-day" type="number" min="1" placeholder="Day (e.g. 1)" />
+                        <input id="act-time" type="time" />
+                        <input id="act-title" type="text" placeholder="Activity (e.g. Eiffel Tower)" />
+                        <select id="act-category">
+                            <option value="Sightseeing">Sightseeing</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Stay">Stay</option>
+                        </select>
+                        <input id="act-cost" type="number" min="0" placeholder="Cost" />
+                        <button type="submit" id="act-submit-btn" class="primary-btn">Add Activity</button>
+                        <button type="button" id="act-cancel-btn" class="secondary-btn" hidden>Cancel Edit</button>
+                    </form>
+                    <p id="activity-error" class="error-text" hidden></p>
+
+                    <div class="filter-row">
+                        <select id="filter-day">
+                            <option value="all">All Days</option>
+                        </select>
+                        <select id="filter-category">
+                            <option value="all">All Categories</option>
+                            <option value="Sightseeing">Sightseeing</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Stay">Stay</option>
+                        </select>
+                    </div>
+
+                    <p id="itinerary-empty" class="muted">Select or create a trip and add activities to build your itinerary.</p>
+                    <ul id="itinerary-list" class="itinerary-list"></ul>
+                </div>
+            </section>
+
+            <!-- SAVED TRIPS VIEW -->
+            <section id="view-trips" class="view-section" hidden>
+                <div class="card">
+                    <h2>Saved Trips</h2>
+                    <p id="saved-trips-empty" class="muted">No saved trips yet. Create one from the sidebar!</p>
+                    <div id="saved-trips-grid" class="trips-grid"></div>
+                </div>
+            </section>
+
+            <!-- COMPARE DESTINATIONS VIEW -->
+            <section id="view-compare" class="view-section" hidden>
+                <div class="card">
+                    <h2>Compare Two Destinations</h2>
+                    <form id="compare-form" class="inline-form" novalidate>
+                        <input id="compare-city-1" type="text" placeholder="First city (e.g. Paris)" />
+                        <input id="compare-city-2" type="text" placeholder="Second city (e.g. London)" />
+                        <button type="submit" id="compare-btn" class="primary-btn">Compare</button>
+                    </form>
+                    <p id="compare-status" class="status-text" role="status"></p>
+                    <div id="compare-grid" class="compare-grid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>
