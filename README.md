@@ -36,7 +36,20 @@ Planning a trip often requires juggling multiple websites for destination weathe
 
 ## Screenshots
 
-- *Add screenshots of the Dashboard, Saved Trips, and Compare views here before final submission.*
+### Dashboard (Light Mode)
+![TripWise Dashboard Light Mode](./screenshots/dashboard-light.jpg)
+
+### Dashboard (Dark Mode)
+![TripWise Dashboard Dark Mode](./screenshots/dashboard-dark.jpg)
+
+### Currency Converter & Trip Itinerary
+![Currency Converter and Trip Itinerary](./screenshots/currency-itinerary.jpg)
+
+### Saved Trips
+![Saved Trips View](./screenshots/saved-trips.jpg)
+
+### Compare Two Destinations
+![Compare Two Destinations](./screenshots/compare-destinations.jpg)
 
 ## Responsive Behaviour
 
